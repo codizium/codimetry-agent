@@ -49,6 +49,11 @@ func main() {
 		usage()
 	}
 	cmd := os.Args[1]
+	// Needs no config: must work before enrollment and while troubleshooting.
+	if cmd == "version" || cmd == "--version" || cmd == "-v" {
+		fmt.Println(version)
+		return
+	}
 	fs := flag.NewFlagSet(cmd, flag.ExitOnError)
 	cfgPath := fs.String("config", "/etc/codimetry/agent.yaml", "agent config file")
 	token := fs.String("token", "", "enrollment token (cme_...)")
@@ -77,8 +82,6 @@ func main() {
 		ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 		defer stop()
 		c.run(ctx)
-	case "version":
-		fmt.Println(version)
 	default:
 		usage()
 	}
